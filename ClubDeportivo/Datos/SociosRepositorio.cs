@@ -6,7 +6,7 @@ namespace ClubDeportivo.Datos
 {
     internal class SociosRepositorio
     {
-        public string Nuevo_Socio_Inscripcion(string dni, string nombre, string apellido, string telefono, int idHorario, int idPlan, DateTime fechaInicio, DateTime fechaEntregaCarnet)
+        public string Nuevo_Socio_Inscripcion(string dni, string nombre, string apellido, string telefono, int idHorario, int idPlan, DateTime fechaInicio, DateTime fechaEntregaCarnet, bool aptoFisico)
         {
             string salida;
             MySqlConnection sqlCon = new MySqlConnection();
@@ -16,7 +16,7 @@ namespace ClubDeportivo.Datos
                 MySqlCommand comando = new MySqlCommand("Nuevo_Socio_Inscripcion", sqlCon);
                 comando.CommandType = CommandType.StoredProcedure;
 
-                // 8 Parámetros de entrada EXACTAMENTE como se llaman en MySQL
+                // 9 Parámetros de entrada EXACTAMENTE como se llaman en MySQL
                 comando.Parameters.Add("p_dni", MySqlDbType.VarChar).Value = dni;
                 comando.Parameters.Add("p_nombre", MySqlDbType.VarChar).Value = nombre;
                 comando.Parameters.Add("p_apellido", MySqlDbType.VarChar).Value = apellido;
@@ -25,6 +25,7 @@ namespace ClubDeportivo.Datos
                 comando.Parameters.Add("p_idPlan", MySqlDbType.Int32).Value = idPlan;
                 comando.Parameters.Add("p_fechaInicio", MySqlDbType.Date).Value = fechaInicio;
                 comando.Parameters.Add("p_fechaEntregaCarnet", MySqlDbType.Date).Value = fechaEntregaCarnet;
+                comando.Parameters.Add("p_aptoFisico", MySqlDbType.Int32).Value = aptoFisico ? 1 : 0;
 
                 // Parámetro de salida EXACTAMENTE como lo pide MySQL (ESTO SOLUCIONA EL ERROR)
                 MySqlParameter parRespuesta = new MySqlParameter();

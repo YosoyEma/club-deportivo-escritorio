@@ -414,5 +414,49 @@ namespace ClubDeportivo.Datos
                 return null;
             }
         }
+
+        /// <summary>
+        /// Obtiene la cuota pendiente que vence primero. Devuelve null si no hay ninguna.
+        /// </summary>
+        public DataRow ObtenerCuotaPendiente(int idSocio)
+        {
+            return ObtenerFila(
+                "SELECT monto, fechaVencimiento FROM cuota WHERE idSocio = @id AND pagada = 0 ORDER BY fechaVencimiento LIMIT 1",
+                idSocio);
+        }
+
+        /// <summary>
+        /// Obtiene el último pago de cuota de un socio. Devuelve null si no pagó ninguna.
+        /// </summary>
+        public DataRow ObtenerUltimoPagoSocio(int idSocio)
+        {
+            return ObtenerFila(
+                "SELECT c.idCuota, c.monto, c.fechaPago, pl.descripcion AS plan, p.dni AS DNI, p.nombre AS Nombre, p.apellido AS Apellido FROM cuota c JOIN socio s ON c.idSocio = s.idSocio JOIN persona p ON s.persona_dni = p.dni LEFT JOIN planpago pl ON c.idPlan = pl.idPlan WHERE c.idSocio = @id AND c.pagada = 1 ORDER BY c.fechaPago DESC, c.idCuota DESC LIMIT 1",
+                idSocio);
+        }
+
+        /// <summary>
+        /// Obtiene el pago de una visita. Devuelve null si la visita no existe o no se pagó.
+        /// </summary>
+        public DataRow ObtenerPagoVisita(int nroVisita)
+        {
+            return ObtenerFila(
+                "SELECT v.idVisitaActividad, v.importe, v.fechaPago, a.nombre AS actividad, p.dni AS DNI, p.nombre AS Nombre, p.apellido AS Apellido FROM visitaactividad v JOIN nosocio n ON v.nroVisita = n.nroVisita JOIN persona p ON n.persona_dni = p.dni JOIN horarioactividad h ON v.idHorario = h.idHorario JOIN actividad a ON h.idActividad = a.idActividad WHERE v.nroVisita = @id AND v.pagado = 1 LIMIT 1",
+                nroVisita);
+        }
+
+        private static DataRow ObtenerFila(string sql, int id)
+        {
+            var tabla = new DataTable();
+            using (var conexion = Conexion.GetInstancia().CrearConexion())
+            using (var cmd = new MySqlCommand(sql, conexion))
+            using (var adapter = new MySqlDataAdapter(cmd))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                adapter.Fill(tabla);
+            }
+
+            return tabla.Rows.Count > 0 ? tabla.Rows[0] : null;
+        }
     }
 }

@@ -294,8 +294,9 @@ namespace ClubDeportivo
             this.btnImprimir.Name = "btnImprimir";
             this.btnImprimir.Size = new System.Drawing.Size(120, 30);
             this.btnImprimir.TabIndex = 2;
-            this.btnImprimir.Text = "Imprimir Factura";
+            this.btnImprimir.Text = "Imprimir comprobante";
             this.btnImprimir.UseVisualStyleBackColor = true;
+            this.btnImprimir.Click += new System.EventHandler(this.BtnImprimir_Click);
             // 
             // btnGuardar
             // 

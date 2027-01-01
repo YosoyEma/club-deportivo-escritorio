@@ -22,12 +22,20 @@ namespace ClubDeportivo.Datos
 
                 // Definimos los parámetros que tiene el procedure en MySQL
                 comando.Parameters.Add("Usu", MySqlDbType.VarChar).Value = L_Usu;
-                comando.Parameters.Add("Pass", MySqlDbType.VarChar).Value = P_Usu;
 
                 sqlCon.Open();
                 resultado = comando.ExecuteReader();
                 tabla.Load(resultado);
 
+                // La base guarda un resumen de la contraseña: se compara acá
+                if (tabla.Rows.Count > 0 &&
+                    !Contrasenas.Coincide(P_Usu, tabla.Rows[0]["clave"].ToString()))
+                {
+                    tabla.Clear();
+                }
+
+                // El resumen no sale de esta capa
+                tabla.Columns.Remove("clave");
                 return tabla;
             }
             catch (Exception ex)

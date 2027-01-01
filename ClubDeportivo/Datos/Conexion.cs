@@ -21,11 +21,27 @@ namespace ClubDeportivo.Datos
             string T_usuario = Interaction.InputBox("Ingrese usuario", "DATOS DE INSTALACIÓN MySQL", "root");
             string T_clave = Interaction.InputBox("Ingrese clave", "DATOS DE INSTALACIÓN MySQL", "");
 
+            Asignar(T_servidor, T_puerto, T_usuario, T_clave);
+        }
+
+        private Conexion(string servidor, string puerto, string usuario, string clave)
+        {
+            Asignar(servidor, puerto, usuario, clave);
+        }
+
+        private void Asignar(string servidor, string puerto, string usuario, string clave)
+        {
             this._baseDatos = "Proyecto"; // O el nombre que tenga tu base
-            this._servidor = T_servidor;
-            this._puerto = T_puerto;
-            this._usuario = T_usuario;
-            this._clave = T_clave;
+            this._servidor = servidor;
+            this._puerto = puerto;
+            this._usuario = usuario;
+            this._clave = clave;
+        }
+
+        // Fija los datos del servidor sin preguntarlos (lo usan las pruebas automáticas)
+        internal static void Configurar(string servidor, string puerto, string usuario, string clave)
+        {
+            _instancia = new Conexion(servidor, puerto, usuario, clave);
         }
 
         // Proceso de interacción

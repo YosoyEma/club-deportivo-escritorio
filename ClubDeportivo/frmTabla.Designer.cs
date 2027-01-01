@@ -161,7 +161,7 @@
             this.btnRecordatorio.Name = "btnRecordatorio";
             this.btnRecordatorio.Size = new System.Drawing.Size(135, 32);
             this.btnRecordatorio.TabIndex = 3;
-            this.btnRecordatorio.Text = "Enviar recordatorio";
+            this.btnRecordatorio.Text = "Copiar recordatorio";
             this.btnRecordatorio.UseVisualStyleBackColor = true;
             // 
             // btnCancelar

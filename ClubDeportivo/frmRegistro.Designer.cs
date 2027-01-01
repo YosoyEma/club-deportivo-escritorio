@@ -41,6 +41,7 @@
             this.txtDNI = new System.Windows.Forms.TextBox();
             this.label5 = new System.Windows.Forms.Label();
             this.txtTelefono = new System.Windows.Forms.TextBox();
+            this.chkAptoFisico = new System.Windows.Forms.CheckBox();
             this.groupBoxMembresia = new System.Windows.Forms.GroupBox();
             this.dtpFechaInicio = new System.Windows.Forms.DateTimePicker();
             this.label7 = new System.Windows.Forms.Label();
@@ -127,6 +128,7 @@
             this.groupBox1.Controls.Add(this.txtDNI);
             this.groupBox1.Controls.Add(this.label5);
             this.groupBox1.Controls.Add(this.txtTelefono);
+            this.groupBox1.Controls.Add(this.chkAptoFisico);
             this.groupBox1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupBox1.Location = new System.Drawing.Point(0, 0);
             this.groupBox1.Margin = new System.Windows.Forms.Padding(0);
@@ -204,6 +206,16 @@
             this.txtTelefono.Name = "txtTelefono";
             this.txtTelefono.Size = new System.Drawing.Size(261, 22);
             this.txtTelefono.TabIndex = 21;
+            // 
+            // chkAptoFisico
+            // 
+            this.chkAptoFisico.AutoSize = true;
+            this.chkAptoFisico.Location = new System.Drawing.Point(22, 226);
+            this.chkAptoFisico.Name = "chkAptoFisico";
+            this.chkAptoFisico.Size = new System.Drawing.Size(150, 20);
+            this.chkAptoFisico.TabIndex = 22;
+            this.chkAptoFisico.Text = "Presentó el apto físico";
+            this.chkAptoFisico.UseVisualStyleBackColor = true;
             // 
             // groupBoxMembresia
             // 
@@ -327,7 +339,7 @@
             // 
             // frmRegistro
             // 
-            this.ClientSize = new System.Drawing.Size(619, 331);
+            this.ClientSize = new System.Drawing.Size(619, 366);
             this.Controls.Add(this.tableLayoutPanel2);
             this.Name = "frmRegistro";
             this.Text = "Club Deportivo - Registrar Nuevo Socio";
@@ -362,6 +374,7 @@
         private System.Windows.Forms.TextBox txtDNI;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.TextBox txtTelefono;
+        private System.Windows.Forms.CheckBox chkAptoFisico;
         private System.Windows.Forms.GroupBox groupBoxMembresia;
         private System.Windows.Forms.Label label7;
         private System.Windows.Forms.ComboBox cboActividad;

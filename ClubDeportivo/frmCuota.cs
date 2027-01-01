@@ -16,6 +16,18 @@ namespace ClubDeportivo
             InitializeComponent();
         }
 
+        // Abre el cobro con la persona ya buscada (lo usa el listado)
+        public FrmCuota(bool esSocio, int numero) : this()
+        {
+            this.Load += (s, e) =>
+            {
+                radioBuscarSocio.Checked = esSocio;
+                radioBuscarNoSocio.Checked = !esSocio;
+                txtBuscar.Text = numero.ToString();
+                BtnBuscar_Click(this, EventArgs.Empty);
+            };
+        }
+
         private void RadioBuscar_CheckedChanged(object sender, EventArgs e)
         {
             // Cuando cambia radio, limpiar entrada y detalles mostrados
@@ -216,6 +228,72 @@ namespace ClubDeportivo
             }
         }
 
+        private void BtnImprimir_Click(object sender, EventArgs e)
+        {
+            int numero;
+            if (!int.TryParse(txtBuscar.Text.Trim(), out numero))
+            {
+                MessageBox.Show("Busque primero a la persona.", "Atención", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                var comprobante = ObtenerComprobante(radioBuscarSocio.Checked, numero);
+                if (comprobante == null)
+                {
+                    MessageBox.Show("No hay un pago registrado para imprimir.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                using (var documento = CrearDocumento(comprobante))
+                using (var vistaPrevia = new PrintPreviewDialog())
+                {
+                    vistaPrevia.Document = documento;
+                    vistaPrevia.ClientSize = new Size(700, 600);
+                    vistaPrevia.ShowDialog(this);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo preparar el comprobante: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Arma el comprobante del último pago. Devuelve null si no hay ninguno.
+        internal static Entidades.ComprobantePago ObtenerComprobante(bool esSocio, int numero)
+        {
+            var repo = new Datos.TablaRepositorio();
+            var pago = esSocio ? repo.ObtenerUltimoPagoSocio(numero) : repo.ObtenerPagoVisita(numero);
+            if (pago == null) return null;
+
+            return new Entidades.ComprobantePago
+            {
+                Numero = esSocio ? "C-" + pago["idCuota"] : "V-" + pago["idVisitaActividad"],
+                Persona = pago["Nombre"] + " " + pago["Apellido"],
+                Dni = pago["DNI"].ToString(),
+                Concepto = esSocio
+                    ? "Cuota" + (pago.IsNull("plan") ? string.Empty : " " + pago["plan"].ToString().ToLower())
+                    : "Visita, " + pago["actividad"],
+                Importe = Convert.ToDecimal(esSocio ? pago["monto"] : pago["importe"]),
+                FechaPago = pago.IsNull("fechaPago") ? DateTime.Today : Convert.ToDateTime(pago["fechaPago"])
+            };
+        }
+
+        internal static System.Drawing.Printing.PrintDocument CrearDocumento(Entidades.IComprobante comprobante)
+        {
+            var documento = new System.Drawing.Printing.PrintDocument { DocumentName = "Comprobante de pago" };
+            documento.PrintPage += (s, e) =>
+            {
+                using (var fuente = new Font("Segoe UI", 12F))
+                {
+                    e.Graphics.DrawString(comprobante.GenerarComprobante(), fuente, Brushes.Black, e.MarginBounds);
+                }
+                e.HasMorePages = false;
+            };
+            return documento;
+        }
+
         private void BtnCancelar_Click(object sender, EventArgs e)
         {
             var main = Application.OpenForms.OfType<frmPrincipal>().FirstOrDefault();
@@ -308,8 +386,8 @@ namespace ClubDeportivo
                 if (respuesta == "1")
                 {
                     MessageBox.Show("Pago registrado correctamente.", "Pago OK", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    // Mantener los datos visibles para poder imprimir el comprobante
                     BtnBuscar_Click(this, EventArgs.Empty);
-                    ClearSearchResults();
                 }
                 else if (respuesta == "0")
                 {

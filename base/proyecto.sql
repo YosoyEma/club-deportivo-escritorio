@@ -255,7 +255,7 @@ DROP TABLE IF EXISTS `usuario`;
 CREATE TABLE `usuario` (
   `idUsuario` int NOT NULL AUTO_INCREMENT,
   `nombreUsuario` varchar(50) NOT NULL,
-  `clave` varchar(50) NOT NULL,
+  `clave` varchar(255) NOT NULL,
   `rol` varchar(30) DEFAULT NULL,
   PRIMARY KEY (`idUsuario`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -267,7 +267,7 @@ CREATE TABLE `usuario` (
 
 LOCK TABLES `usuario` WRITE;
 /*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
-INSERT INTO `usuario` VALUES (1,'Admin','1234','Administrador');
+INSERT INTO `usuario` VALUES (1,'Admin','pbkdf2-sha256$120000$/Oi3DnZTdhhbMCPQMs2x7Q==$zk+0JMJFUupuhxaP5tShnewIBNegQgCp+MnGpexRz6g=','Administrador');
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -666,11 +666,12 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `IngresoLogin`(IN Usu VARCHAR(50), IN Pass VARCHAR(50))
+CREATE PROCEDURE `IngresoLogin`(IN Usu VARCHAR(50))
 BEGIN
-    SELECT rol, nombreUsuario
+    -- La contraseña se guarda como resumen (PBKDF2) y se compara en el programa
+    SELECT rol, nombreUsuario, clave
     FROM Usuario
-    WHERE nombreUsuario = Usu AND clave = Pass;
+    WHERE nombreUsuario = Usu;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -935,6 +936,8 @@ CREATE PROCEDURE `Nuevo_Socio_Inscripcion`(
 
   IN p_fechaEntregaCarnet DATE,
 
+  IN p_aptoFisico TINYINT,
+
   OUT r_respuesta INT
 
 )
@@ -980,7 +983,17 @@ BEGIN
 
 
 
-    SET r_respuesta = 1;
+    SET r_respuesta = 0;
+
+
+
+  ELSEIF COALESCE(p_aptoFisico, 0) <> 1 THEN
+
+
+
+    -- El apto físico es obligatorio
+
+    SET r_respuesta = -2;
 
 
 
@@ -1026,7 +1039,9 @@ BEGIN
 
       estadoActivo,
 
-      fechaEntregaCarnet
+      fechaEntregaCarnet,
+
+      aptoFisico
 
     )
 
@@ -1038,7 +1053,9 @@ BEGIN
 
       1,
 
-      p_fechaEntregaCarnet
+      p_fechaEntregaCarnet,
+
+      1
 
     );
 

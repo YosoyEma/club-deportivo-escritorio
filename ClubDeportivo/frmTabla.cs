@@ -19,6 +19,117 @@ namespace ClubDeportivo
             btnAplicar.Click += BtnAplicar_Click;
             // Asegurar que el botón Limpiar (btnDefault) esté conectado al handler
             btnDefault.Click += btnDefault_Click;
+            btnExportar.Click += BtnExportar_Click;
+            btnRecordatorio.Click += BtnRecordatorio_Click;
+            btnRegistrarPago.Click += BtnRegistrarPago_Click;
+        }
+
+        // Número de socio o de visita de la fila elegida
+        private bool TryObtenerSeleccion(out bool esSocio, out int numero)
+        {
+            esSocio = dgvDeudas.Columns.Contains("NroSocio");
+            numero = 0;
+            string columna = esSocio ? "NroSocio" : "NroVisita";
+
+            if (dgvDeudas.SelectedRows.Count == 0 || !dgvDeudas.Columns.Contains(columna))
+            {
+                MessageBox.Show("Elija una persona del listado.", "Atención", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            numero = Convert.ToInt32(dgvDeudas.SelectedRows[0].Cells[columna].Value);
+            return true;
+        }
+
+        private void BtnRegistrarPago_Click(object sender, EventArgs e)
+        {
+            bool esSocio;
+            int numero;
+            if (!TryObtenerSeleccion(out esSocio, out numero)) return;
+
+            using (var ventanaPago = new FrmCuota(esSocio, numero))
+            {
+                ventanaPago.ShowDialog(this);
+            }
+
+            // El pago puede sacar a la persona del listado filtrado
+            ApplyFilters();
+        }
+
+        private void BtnRecordatorio_Click(object sender, EventArgs e)
+        {
+            bool esSocio;
+            int numero;
+            if (!TryObtenerSeleccion(out esSocio, out numero)) return;
+
+            try
+            {
+                string mensaje = ArmarRecordatorio(esSocio, numero, DateTime.Today);
+                if (mensaje == null)
+                {
+                    MessageBox.Show("La persona no tiene pagos pendientes.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                Clipboard.SetText(mensaje);
+                MessageBox.Show("Mensaje copiado. Péguelo en WhatsApp o en un SMS al " +
+                    dgvDeudas.SelectedRows[0].Cells["Telefono"].Value + ":\n\n" + mensaje,
+                    "Recordatorio", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo armar el recordatorio: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Devuelve null si la persona no tiene pagos pendientes
+        internal static string ArmarRecordatorio(bool esSocio, int numero, DateTime hoy)
+        {
+            var repo = new Datos.TablaRepositorio();
+
+            if (esSocio)
+            {
+                var socio = repo.ObtenerSocioPorId(numero);
+                var cuota = repo.ObtenerCuotaPendiente(numero);
+                if (socio == null || cuota == null) return null;
+
+                return Entidades.Recordatorio.Generar(socio["Nombre"].ToString(), "cuota",
+                    Convert.ToDecimal(cuota["monto"]), Convert.ToDateTime(cuota["fechaVencimiento"]), hoy);
+            }
+
+            var visita = repo.ObtenerVisitaPorNro(numero);
+            if (visita == null || Convert.ToInt32(visita["pagado"]) == 1) return null;
+
+            return Entidades.Recordatorio.Generar(visita["Nombre"].ToString(), "visita",
+                Convert.ToDecimal(visita["importe"]), Convert.ToDateTime(visita["fechaAsistencia"]), hoy);
+        }
+
+        private void BtnExportar_Click(object sender, EventArgs e)
+        {
+            var tabla = dgvDeudas.DataSource as DataTable;
+            if (tabla == null || tabla.Rows.Count == 0)
+            {
+                MessageBox.Show("No hay registros para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var dialogo = new SaveFileDialog())
+            {
+                dialogo.Filter = "Archivo CSV (*.csv)|*.csv";
+                dialogo.FileName = "listado-" + DateTime.Today.ToString("yyyy-MM-dd") + ".csv";
+                if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    // Con marca UTF-8, para que Excel muestre bien los acentos
+                    System.IO.File.WriteAllText(dialogo.FileName, Datos.ExportadorCsv.Generar(tabla), new UTF8Encoding(true));
+                    MessageBox.Show("Listado exportado.", "Exportar CSV", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("No se pudo guardar el archivo: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void BtnAplicar_Click(object sender, EventArgs e)

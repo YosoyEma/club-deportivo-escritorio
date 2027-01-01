@@ -40,6 +40,13 @@ namespace ClubDeportivo
                 return;
             }
 
+            // El apto físico es obligatorio para inscribirse
+            if (!chkAptoFisico.Checked)
+            {
+                MessageBox.Show("Para inscribirse, el socio debe presentar el apto físico.", "Atención", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 // 2. Instanciamos la Entidad Socio (Heredada de Persona)
@@ -67,7 +74,8 @@ namespace ClubDeportivo
                     idHorario,
                     idPlan,
                     fechaInicio,
-                    fechaEntregaCarnet
+                    fechaEntregaCarnet,
+                    chkAptoFisico.Checked
                 );
 
                 // Evaluamos si la respuesta es verdaderamente un número (ID de socio) o un texto de error
@@ -75,9 +83,13 @@ namespace ClubDeportivo
 
                 if (esNumero)
                 {
-                    if (codigo == 1) // 1 significa que el DNI ya existe
+                    if (codigo == 0) // 0 significa que el DNI ya existe
                     {
                         MessageBox.Show("El DNI ingresado ya se encuentra registrado en el sistema.", "Registro Duplicado", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    else if (codigo < 0) // -1: error de la base; -2: falta el apto físico
+                    {
+                        MessageBox.Show("No se pudo registrar al socio. No se guardó ningún dato.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     else
                     {
@@ -92,6 +104,7 @@ namespace ClubDeportivo
                         cboHorarios.SelectedIndex = -1;
                         cboPlanPago.SelectedIndex = -1;
                         dtpFechaInicio.Value = DateTime.Now;
+                        chkAptoFisico.Checked = false;
                     }
                 }
                 else

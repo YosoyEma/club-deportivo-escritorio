@@ -1,0 +1,60 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: microsoft/setup-msbuild@v2
+      - uses: nuget/setup-nuget@v2
+
+      - name: Compilar
+        run: |
+          nuget restore ClubDeportivo/packages.config -PackagesDirectory packages
+          msbuild ClubDeportivo/ClubDeportivo.csproj /p:Configuration=Release /v:minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # La base y las pruebas van en el mismo paso: el servidor se cierra al terminarlo
+      - name: Crear la base de datos y probar
+        run: |
+          $mysqld = (Get-ChildItem 'C:\Program Files\MySQL','C:\tools' -Recurse -Filter mysqld.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          if (-not $mysqld) { throw 'No se encontró MySQL en el equipo de pruebas' }
+          $bin = Split-Path $mysqld
+          $datos = "$env:RUNNER_TEMP\mysql"
+          & $mysqld --no-defaults --initialize-insecure --datadir=$datos --console
+          Start-Process $mysqld -ArgumentList '--no-defaults',"--datadir=$datos",'--port=3399','--mysqlx=OFF','--console' -RedirectStandardError "$env:RUNNER_TEMP\mysql.log"
+          foreach ($i in 1..30) {
+            Start-Sleep 2
+            & "$bin\mysqladmin.exe" --no-defaults -h 127.0.0.1 -P 3399 -u root ping 2>$null
+            if ($LASTEXITCODE -eq 0) { break }
+          }
+          cmd /c "`"$bin\mysql.exe`" --no-defaults --default-character-set=utf8mb4 -h 127.0.0.1 -P 3399 -u root < base\proyecto.sql"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          $salida = 'ClubDeportivo\bin\Release'
+          $csc = Join-Path (Split-Path (Get-Command msbuild).Source) 'Roslyn\csc.exe'
+          & $csc /nologo /codepage:65001 /out:$salida\Pruebas.exe /r:$salida\ClubDeportivo.exe /r:$salida\MySql.Data.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Data.dll pruebas\Pruebas.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item $salida\ClubDeportivo.exe.config $salida\Pruebas.exe.config
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          & "$salida\Pruebas.exe" 127.0.0.1 3399 root sin-clave capturas
+          exit $LASTEXITCODE
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas
+          path: capturas
