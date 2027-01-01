@@ -38,13 +38,13 @@ Programa para la administración de un club que no tenía un sistema para contro
 Las personas que trae el script son ficticias. Si ya tenías la base de una versión anterior, hay que volver a crearla con el script.
 
 ## Pruebas
-[`pruebas/Pruebas.cs`](pruebas/Pruebas.cs) crea la base con el script y comprueba el ingreso, la inscripción, el cobro, el comprobante, el recordatorio y el listado. Corre en Windows con cada cambio, en GitHub Actions.
+[`pruebas/Pruebas.cs`](pruebas/Pruebas.cs) usa la base creada con el script y comprueba el ingreso, la inscripción, el cobro, el comprobante, el recordatorio y el listado. Corre en Windows con cada cambio, en GitHub Actions.
 
 ## Mi parte
 Diseño inicial, diagramas, conexión a la base de datos, entidades y primera versión de la interfaz. La hicimos en grupo: el historial muestra el trabajo de cada uno.
 
 ## Después de la entrega
-El trabajo grupal se entregó en junio de 2026. En enero de 2027 sumé, con ayuda de Claude: los cuatro botones que no tenían función, el apto físico obligatorio, el cifrado de contraseñas y las pruebas automáticas.
+La versión del grupo es de junio de 2026. En enero de 2027 sumé, con ayuda de Claude: los cuatro botones que no tenían función, el apto físico obligatorio, el cifrado de contraseñas y las pruebas automáticas.
 
 ## Qué mejoraría
 - Guardar la configuración del servidor en lugar de pedirla al iniciar.
