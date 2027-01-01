@@ -2,11 +2,10 @@ name: Pruebas
 
 on:
   push:
-    branches-ignore: [capturas]
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: pruebas-${{ github.ref }}
@@ -59,12 +58,3 @@ jobs:
         with:
           name: capturas
           path: capturas
-
-      # TEMPORAL
-      - if: always()
-        run: |
-          git checkout --orphan capturas
-          git rm -rfq --cached .
-          git add -f capturas
-          git -c user.name=pruebas -c user.email=pruebas@users.noreply.github.com commit -qm capturas
-          git push -f origin capturas

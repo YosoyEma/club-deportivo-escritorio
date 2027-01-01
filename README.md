@@ -4,9 +4,9 @@ Programa para la administración de un club que no tenía un sistema para contro
 
 ![Portal con las cinco funciones del programa](docs/imagenes/portal.png)
 
-| Cobro de cuota | Registro de visita |
+| Listado | Cobro de cuota |
 |---|---|
-| ![Cobro de la cuota de un socio](docs/imagenes/cuota.png) | ![Registro de la visita de un no socio](docs/imagenes/visita.png) |
+| ![Listado de socios con sus acciones](docs/imagenes/listado.png) | ![Cobro de la cuota de un socio](docs/imagenes/cuota.png) |
 
 ## Qué hace
 - Ingreso con usuario y contraseña.
