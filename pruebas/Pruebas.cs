@@ -57,7 +57,7 @@ internal static class Pruebas
         {
             nuevo = Inscribir("91000001", true);
             Igual(true, int.Parse(nuevo) > 0);
-            Igual(1, Valor("SELECT aptoFisico FROM socio WHERE idSocio = " + nuevo));
+            Igual(1, Valor("SELECT COUNT(*) FROM socio WHERE aptoFisico = 1 AND idSocio = " + nuevo));
         });
         Probar("No inscribe dos veces el mismo DNI", () =>
             Igual("0", Inscribir("91000001", true)));
@@ -110,6 +110,33 @@ internal static class Pruebas
                 Capturar(new FrmTabla(), Path.Combine(args[4], "listado.png"));
                 Capturar(new frmRegistro(), Path.Combine(args[4], "alta.png"));
                 Capturar(new FrmCuota(true, 4), Path.Combine(args[4], "cuota.png"));
+            });
+            Probar("Registrar pago abre el cobro de la persona elegida", () =>
+            {
+                string buscado = null, estado = null;
+                using (var listado = new FrmTabla())
+                using (var reloj = new System.Windows.Forms.Timer { Interval = 300 })
+                {
+                    listado.Show();
+                    Application.DoEvents();
+                    var grilla = (DataGridView)listado.Controls.Find("dgvDeudas", true)[0];
+                    grilla.CurrentCell = grilla.Rows[1].Cells["DNI"];
+
+                    // El cobro es una ventana modal: se lee y se cierra desde el reloj
+                    reloj.Tick += (s, e) =>
+                    {
+                        var cobro = Application.OpenForms.OfType<FrmCuota>().FirstOrDefault();
+                        if (cobro == null) return;
+                        reloj.Stop();
+                        buscado = cobro.Controls.Find("txtBuscar", true)[0].Text;
+                        estado = cobro.Controls.Find("labelEstadoBusqueda", true)[0].Text;
+                        cobro.Close();
+                    };
+                    reloj.Start();
+                    ((Button)listado.Controls.Find("btnRegistrarPago", true)[0]).PerformClick();
+                }
+                Igual("2", buscado);
+                Igual("Socio encontrado!", estado);
             });
             Probar("Prepara la página del comprobante", () =>
             {
